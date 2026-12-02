@@ -21,6 +21,13 @@ export const contactMethods: ContactMethod[] = [
     copyable: true,
   },
   {
+    label: 'School email',
+    value: 'you.an@northeastern.edu',
+    href: 'mailto:you.an@northeastern.edu',
+    icon: '🎓',
+    copyable: true,
+  },
+  {
     label: 'LinkedIn',
     value: 'in/angela-y-0a76572a4',
     href: 'https://www.linkedin.com/in/angela-you-0a76572a4/',
@@ -33,3 +40,13 @@ export const contactMethods: ContactMethod[] = [
     icon: '🐙',
   },
 ]
+
+/**
+ * RESUME — to update it, replace public/Angela_You_Resume.pdf with the new
+ * PDF (same file name) and change `updated` below.
+ */
+export const resume = {
+  href: '/Angela_You_Resume.pdf',
+  fileName: 'Angela_You_Resume.pdf',
+  updated: 'November 2026',
+}

@@ -18,6 +18,9 @@ export default function Window({ app, state }: Props) {
   const {
     close, closeSettings, focus, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
   } = useWindowManager()
+  const hasTabs = state.settingsOpen
+  // A page the app opened (e.g. one project) renames the window's tab.
+  const title = state.view?.title ?? app.title
   const { onPointerDown, dragging } = useDraggable({
     position: state.position,
     onMove: (p) => move(app.id, p),
@@ -38,23 +41,34 @@ export default function Window({ app, state }: Props) {
   const titlebarRef = useRef<HTMLElement>(null)
   const firstLabelRef = useRef<HTMLSpanElement>(null)
   const lastLabelLeft = useRef<number | null>(null)
-  const lastTabsOpen = useRef(state.settingsOpen)
+  const lastTabsOpen = useRef(hasTabs)
   useLayoutEffect(() => {
     const bar = titlebarRef.current
     const label = firstLabelRef.current
     if (!bar || !label) return
     const left = label.getBoundingClientRect().left - bar.getBoundingClientRect().left
     const from = lastLabelLeft.current
-    const tabsChanged = lastTabsOpen.current !== state.settingsOpen
+    const tabsChanged = lastTabsOpen.current !== hasTabs
     lastLabelLeft.current = left
-    lastTabsOpen.current = state.settingsOpen
+    lastTabsOpen.current = hasTabs
     if (!tabsChanged || from === null || from === left) return
     const moving = (label.closest('.window-tab') as HTMLElement | null) ?? label
     moving.animate(
       [{ transform: `translateX(${from - left}px)` }, { transform: 'none' }],
       { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
     )
-  }, [state.settingsOpen, state.size.width, state.minimized])
+  }, [hasTabs, state.size.width, state.minimized])
+
+  // Each page keeps its own scroll position (the body is shared, so remember
+  // where the main content was and put it back after going back from a page
+  // or closing Settings). A newly opened page starts at the top.
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const scrollByPage = useRef<Record<string, number>>({})
+  const pageKey = state.activePage === 'content' && state.view ? `view:${state.view.id}` : state.activePage
+  useLayoutEffect(() => {
+    if (!bodyRef.current) return
+    bodyRef.current.scrollTop = pageKey.startsWith('view:') ? 0 : scrollByPage.current[pageKey] ?? 0
+  }, [pageKey])
 
   if (state.minimized) return null
 
@@ -95,7 +109,7 @@ export default function Window({ app, state }: Props) {
             onClick={() => toggleMaximize(app.id)}
           />
         </div>
-        {state.settingsOpen ? (
+        {hasTabs ? (
           // Several tabs: pills on the left, each with its own ×.
           <div className="window-tabs">
             <button
@@ -104,29 +118,31 @@ export default function Window({ app, state }: Props) {
               className={`window-tab${state.activePage === 'content' ? ' active' : ''}`}
               onClick={() => setPage(app.id, 'content')}
             >
-              <span className="tab-label" ref={firstLabelRef}>{app.title}</span>
-              <span className="tab-close" role="button" aria-label={`Close ${app.title}`} onClick={(e) => { e.stopPropagation(); close(app.id) }}>×</span>
+              <span className="tab-label" ref={firstLabelRef}>{title}</span>
+              <span className="tab-close" role="button" aria-label={`Close ${title}`} onClick={(e) => { e.stopPropagation(); close(app.id) }}>×</span>
             </button>
             <button
-              type="button"
-              data-no-drag
-              className={`window-tab${state.activePage === 'settings' ? ' active' : ''}`}
-              onClick={() => setPage(app.id, 'settings')}
-            >
-              <span className="tab-label">Settings</span>
-              <span className="tab-close" role="button" aria-label="Close Settings" onClick={(e) => { e.stopPropagation(); closeSettings(app.id) }}>×</span>
-            </button>
+                type="button"
+                data-no-drag
+                className={`window-tab${state.activePage === 'settings' ? ' active' : ''}`}
+                onClick={() => setPage(app.id, 'settings')}
+              >
+                <span className="tab-label">Settings</span>
+                <span className="tab-close" role="button" aria-label="Close Settings" onClick={(e) => { e.stopPropagation(); closeSettings(app.id) }}>×</span>
+              </button>
           </div>
         ) : (
           // One tab: just a centered title (no highlight, no ×). Part of the
           // draggable title bar.
           <div className="window-title-single">
-            <span ref={firstLabelRef}>{app.title}</span>
+            <span ref={firstLabelRef}>{title}</span>
           </div>
         )}
       </header>
 
       <div
+        ref={bodyRef}
+        onScroll={(e) => { scrollByPage.current[pageKey] = e.currentTarget.scrollTop }}
         className={`window-body theme-${settings[app.id].theme}`}
         style={{
           '--app-text-size': `${settings[app.id].textSize}px`,
@@ -135,6 +151,8 @@ export default function Window({ app, state }: Props) {
       >
         {state.activePage === 'settings' ? (
           <SettingsPanel appId={app.id} settings={settings[app.id]} onChange={(next) => updateSettings(app.id, next)} />
+        ) : state.view && app.ViewComponent ? (
+          <app.ViewComponent key={state.view.id} viewId={state.view.id} />
         ) : (
           <Body />
         )}

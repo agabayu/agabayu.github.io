@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { resume } from '../data/contact'
+import PdfIcon from './PdfIcon'
 import { APPS, DESKTOP_APPS } from '../apps/registry'
 import { useWindowManager } from '../context/WindowManager'
 import NotificationCenter from './NotificationCenter'
@@ -121,6 +123,15 @@ export default function MenuBar() {
                     <span>{app.title}</span>
                   </button>
                 ))}
+                <div className="menu-divider" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { window.open(resume.href, '_blank', 'noopener'); setMenuOpen(null) }}
+                >
+                  <PdfIcon />
+                  <span>Resume.pdf</span>
+                </button>
               </div>
             </div>
           </div>

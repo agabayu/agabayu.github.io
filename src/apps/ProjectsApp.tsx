@@ -1,87 +1,235 @@
 import { hackathons } from '../data/hackathons'
-import { projects } from '../data/projects'
 import type { Hackathon } from '../data/hackathons'
+import { projects, type Project } from '../data/projects'
+import WebPage from '../components/WebPage'
+import ProjectVisual from '../components/ProjectVisuals'
+import { useWindowManager } from '../context/WindowManager'
 
-function HackathonCard({ h }: { h: Hackathon }) {
+/** Date · location · role, skipping any that are blank. */
+function Meta({ h }: { h: Hackathon }) {
+  const parts = [h.date, h.location, h.role].filter(Boolean)
+  return parts.length ? <p className="web-meta">{parts.join('  ·  ')}</p> : null
+}
+
+function Links({ h }: { h: Hackathon }) {
+  if (h.links.length === 0) return null
   return (
-    <article id={h.id} className="hackathon-card reveal">
-      <div className="hackathon-head">
-        <div>
-          <h3>{h.project}</h3>
-          <p className="hackathon-event">{h.event}</p>
+    <div className="web-buttons">
+      {h.links.map((link) => (
+        <a
+          key={link.label}
+          href={link.url}
+          target="_blank"
+          rel="noreferrer"
+          className="web-button"
+          // Don't also open the project's page when a card's link is clicked.
+          onClick={(e) => e.stopPropagation()}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function Tech({ h }: { h: Hackathon }) {
+  if (h.tech.length === 0) return null
+  return (
+    <ul className="web-pills">
+      {h.tech.map((t) => <li key={t} className="web-pill">{t}</li>)}
+    </ul>
+  )
+}
+
+/** Opens a project's page in the Projects window (its title renames the tab). */
+function useOpenProject() {
+  const { openView } = useWindowManager()
+  return (p: Project) => openView('projects', { id: p.id, title: p.project })
+}
+
+/** Preview card: a small version of the mockup, a summary, and a › to the full page. */
+function ProjectCard({ p }: { p: Project }) {
+  const openProject = useOpenProject()
+  return (
+    // `id` lets a Notification Center card scroll to this project.
+    <article
+      id={p.id}
+      className="web-box web-project-card reveal"
+      role="button"
+      tabIndex={0}
+      aria-label={`Open the ${p.project} project page`}
+      onClick={() => openProject(p)}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          openProject(p)
+        }
+      }}
+    >
+      <h3 className="web-box-head">
+        {p.event}
+        {p.award && <span className="web-badge">{p.award}</span>}
+      </h3>
+      <div className="web-project-card-body">
+        <div className={`web-project-thumb web-project-thumb-${p.visual}`} aria-hidden>
+          <ProjectVisual project={p} />
         </div>
-        {h.award && <span className="award-badge">🏆 {h.award}</span>}
+        <div className="web-project-card-text">
+          <h4 className="web-title">{p.project}</h4>
+          <Meta h={p} />
+          <p>{p.tagline}</p>
+          <Tech h={p} />
+          <span className="web-project-more">See the project</span>
+        </div>
+        <span className="web-project-chevron" aria-hidden>›</span>
       </div>
-
-      <ul className="hackathon-meta">
-        {h.date && <li>📅 {h.date}</li>}
-        {h.location && <li>📍 {h.location}</li>}
-        {h.role && <li>👤 {h.role}</li>}
-      </ul>
-
-      <p className="hackathon-desc">{h.description}</p>
-
-      {h.tech.length > 0 && (
-        <ul className="tag-list">
-          {h.tech.map((t) => (
-            <li key={t} className="tag">
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {h.links.length > 0 && (
-        <div className="hackathon-links">
-          {h.links.map((link) => (
-            <a
-              key={link.label}
-              href={link.url}
-              target="_blank"
-              rel="noreferrer"
-              className="link-btn"
-            >
-              {link.label} ↗
-            </a>
-          ))}
-        </div>
-      )}
     </article>
   )
 }
 
 export default function ProjectsApp() {
   return (
-    <div className="app projects-app">
+    <WebPage
+      page="projects"
+      hero={{
+        kicker: 'Portfolio',
+        title: 'Projects',
+        subtitle: 'What I’m building with teams and organizations, plus a few hackathon builds.',
+        image: '/desktop/icons/projects.PNG',
+      }}
+    >
       {projects.length > 0 && (
-        <>
-          <header className="projects-intro">
-            <h2 className="section-title reveal">Projects</h2>
-            <p className="reveal">
-              What I&rsquo;m building with teams and organizations.
-            </p>
-          </header>
-
-          <div className="hackathon-grid projects-grid">
-            {projects.map((p, i) => (
-              <HackathonCard key={`${p.project}-${i}`} h={p} />
-            ))}
+        <section>
+          <h2 className="web-section-title reveal">Featured</h2>
+          <p className="web-section-sub reveal">Click a project to see what I built and how it fits together.</p>
+          <div className="web-stack">
+            {projects.map((p) => <ProjectCard key={p.id} p={p} />)}
           </div>
-        </>
+        </section>
       )}
 
-      <header className="projects-intro">
-        <h2 className="section-title reveal">Hackathons</h2>
-        <p className="reveal">
-          A selection of projects I&rsquo;ve built at hackathons.
-        </p>
-      </header>
+      <section className="web-section">
+        <h2 className="web-section-title reveal">Hackathons</h2>
+        <p className="web-section-sub reveal">A selection of projects I&rsquo;ve built at hackathons.</p>
+        <div className="web-grid">
+          {hackathons.map((h, i) => (
+            <article key={`${h.event}-${i}`} id={h.id} className="web-box reveal">
+              <h3 className="web-box-head">{h.event}</h3>
+              <div className="web-box-body">
+                <h4 className="web-title">{h.project}</h4>
+                {h.award && <span className="web-badge">🏆 {h.award}</span>}
+                <Meta h={h} />
+                <p>{h.description}</p>
+                <Tech h={h} />
+                <Links h={h} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </WebPage>
+  )
+}
 
-      <div className="hackathon-grid">
-        {hackathons.map((h, i) => (
-          <HackathonCard key={`${h.event}-${i}`} h={h} />
-        ))}
+/** One project's full page, shown in place of the list (see registry.ts). */
+export function ProjectDetail({ viewId }: { viewId: string }) {
+  const { closeView } = useWindowManager()
+  const p = projects.find((project) => project.id === viewId)
+  if (!p) return null
+
+  const facts = [
+    { label: 'Team', value: p.event },
+    { label: 'Role', value: p.role },
+    { label: 'When', value: p.date },
+    { label: 'Where', value: p.location },
+  ].filter((fact) => fact.value)
+
+  return (
+    <WebPage
+      page="projects"
+      breadcrumb={
+        <>
+          <button type="button" className="web-breadcrumb-back" onClick={() => closeView('projects')}>
+            ‹ Projects
+          </button>
+          <span aria-hidden>›</span>
+          <span>{p.project}</span>
+        </>
+      }
+      hero={{ kicker: p.event, title: p.project, subtitle: p.tagline }}
+    >
+      <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
+        <div className="web-showcase-stage">
+          <ProjectVisual project={p} />
+        </div>
+        <figcaption>Illustration of the interface</figcaption>
+      </figure>
+
+      {p.stats && (
+        <ul className="web-stats reveal">
+          {p.stats.map((stat) => (
+            <li key={stat.label}>
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="web-columns web-section">
+        <section className="web-box reveal">
+          <h2 className="web-box-head">What I built</h2>
+          <div className="web-box-body">
+            <ul className="web-list">
+              {p.highlights.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <aside className="web-box reveal">
+          <h2 className="web-box-head">Project info</h2>
+          <div className="web-box-body">
+            <dl className="web-facts">
+              {facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Tech h={p} />
+            <Links h={p} />
+          </div>
+        </aside>
       </div>
-    </div>
+
+      <section className="web-section">
+        <h2 className="web-section-title reveal">How it fits together</h2>
+        <ol className="web-flow reveal">
+          {p.flow.map((step) => (
+            <li key={step.title} className="web-flow-step">
+              <h3>{step.title}</h3>
+              <ul>
+                {step.items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {p.screenshots && p.screenshots.length > 0 && (
+        <section className="web-section">
+          <h2 className="web-section-title reveal">Screenshots</h2>
+          <div className="web-gallery">
+            {p.screenshots.map((shot) => (
+              <figure key={shot.src} className="web-box reveal">
+                <img src={shot.src} alt={shot.caption} />
+                <figcaption>{shot.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+    </WebPage>
   )
 }

@@ -5,7 +5,7 @@ import {
   useReducer,
   type ReactNode,
 } from 'react'
-import type { AppDefinition, AppId, AppSettings, Point, Size, WindowState } from '../types'
+import type { AppDefinition, AppId, AppSettings, Point, Size, WindowState, WindowView } from '../types'
 import { APPS } from '../apps/registry'
 
 /**
@@ -32,10 +32,17 @@ type Action =
   | { type: 'OPEN_SETTINGS'; id: AppId }
   | { type: 'CLOSE_SETTINGS'; id: AppId }
   | { type: 'SET_PAGE'; id: AppId; page: 'content' | 'settings' }
+  | { type: 'OPEN_VIEW'; id: AppId; view: WindowView }
+  | { type: 'CLOSE_VIEW'; id: AppId }
   | { type: 'UPDATE_SETTINGS'; id: AppId; settings: Partial<AppSettings> }
 
 const DEFAULT_SETTINGS: AppSettings = { theme: 'light', textSize: 16 }
-const INITIAL_STATE: State = {
+/**
+ * Built when the provider first renders (not when this file loads): the app
+ * registry imports windows that themselves use this context, so reading APPS
+ * at load time would run before the registry has finished loading.
+ */
+const createInitialState = (): State => ({
   windows: [],
   topZ: 1,
   settings: Object.fromEntries(
@@ -48,7 +55,7 @@ const INITIAL_STATE: State = {
       }
     }),
   ) as Record<AppId, AppSettings>,
-}
+})
 
 /** The desktop area below the menu bar — what the green button fills. */
 function screenBounds(): { position: Point; size: Size } {
@@ -180,6 +187,22 @@ function reducer(state: State, action: Action): State {
         ),
       }
 
+    case 'OPEN_VIEW':
+      return {
+        ...state,
+        windows: state.windows.map((w) =>
+          w.id === action.id ? { ...w, view: action.view, activePage: 'content' } : w,
+        ),
+      }
+
+    case 'CLOSE_VIEW':
+      return {
+        ...state,
+        windows: state.windows.map((w) =>
+          w.id === action.id ? { ...w, view: undefined, activePage: 'content' } : w,
+        ),
+      }
+
     case 'UPDATE_SETTINGS': {
       const next = { ...state.settings[action.id], ...action.settings }
       try {
@@ -213,13 +236,17 @@ interface WindowManagerValue {
   openSettings: (id: AppId) => void
   closeSettings: (id: AppId) => void
   setPage: (id: AppId, page: 'content' | 'settings') => void
+  /** Show a page (e.g. one project) in place of the app's main content. */
+  openView: (id: AppId, view: WindowView) => void
+  /** Go back from that page to the app's main content. */
+  closeView: (id: AppId) => void
   updateSettings: (id: AppId, settings: Partial<AppSettings>) => void
 }
 
 const WindowManagerContext = createContext<WindowManagerValue | null>(null)
 
 export function WindowManagerProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, INITIAL_STATE)
+  const [state, dispatch] = useReducer(reducer, undefined, createInitialState)
 
   const value = useMemo<WindowManagerValue>(() => {
     const findApp = (id: AppId) => APPS.find((a) => a.id === id)!
@@ -254,6 +281,8 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openSettings: (id) => dispatch({ type: 'OPEN_SETTINGS', id }),
       closeSettings: (id) => dispatch({ type: 'CLOSE_SETTINGS', id }),
       setPage: (id, page) => dispatch({ type: 'SET_PAGE', id, page }),
+      openView: (id, view) => dispatch({ type: 'OPEN_VIEW', id, view }),
+      closeView: (id) => dispatch({ type: 'CLOSE_VIEW', id }),
       updateSettings: (id, settings) => dispatch({ type: 'UPDATE_SETTINGS', id, settings }),
     }
   }, [state])

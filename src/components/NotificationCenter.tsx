@@ -52,7 +52,7 @@ interface Props {
 
 /** macOS-style panel that slides in from the right with site-update cards. */
 export default function NotificationCenter({ open, onClose }: Props) {
-  const { open: openApp, setPage } = useWindowManager()
+  const { open: openApp, setPage, closeView } = useWindowManager()
   const [expanded, setExpanded] = useState(false)
 
   // Re-stack the cards whenever the panel closes.
@@ -64,6 +64,7 @@ export default function NotificationCenter({ open, onClose }: Props) {
     onClose()
     openApp(n.app)
     setPage(n.app, 'content')
+    closeView(n.app) // leave a project page so the linked card is visible
     if (n.target) revealTarget(n.target)
   }
 

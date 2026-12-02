@@ -1,7 +1,7 @@
 import type { AppDefinition } from '../types'
 import AboutApp from './AboutApp'
 import SkillsApp from './SkillsApp'
-import ProjectsApp from './ProjectsApp'
+import ProjectsApp, { ProjectDetail } from './ProjectsApp'
 import ContactApp from './ContactApp'
 import SiteInfoApp from './SiteInfoApp'
 import WelcomeApp from './WelcomeApp'
@@ -30,6 +30,7 @@ export const APPS: AppDefinition[] = [
     title: 'Projects',
     icon: '/desktop/icons/projects.PNG',
     Component: ProjectsApp,
+    ViewComponent: ProjectDetail,
     defaultSize: { width: 780, height: 580 },
   },
   {

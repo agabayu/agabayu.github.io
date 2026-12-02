@@ -29,6 +29,14 @@ export interface AppDefinition {
   defaultSize: Size
   /** Whether the app should appear as a folder on the desktop. */
   showOnDesktop?: boolean
+  /** Renders a page the app opened in place of its main content (see WindowManager `openView`). */
+  ViewComponent?: ComponentType<{ viewId: string }>
+}
+
+/** A page an app opened in place of its main content, e.g. one project. */
+export interface WindowView {
+  id: string
+  title: string
 }
 
 /** The live, mutable state of a single open window instance. */
@@ -41,6 +49,8 @@ export interface WindowState {
   minimized: boolean
   activePage: 'content' | 'settings'
   settingsOpen: boolean
+  /** A page shown instead of the app's main content; its title replaces the window's. */
+  view?: WindowView
   /** Size/position to go back to after the green button filled the screen. */
   restore?: { position: Point; size: Size }
 }

@@ -22,60 +22,63 @@ export const skillLevels: Record<SkillLevel, { label: string; detail: string }> 
 
 export const skillGroups: SkillGroup[] = [
   {
-    category: 'Languages', icon: '⌨️', description: 'The languages I use to build, learn, and explore.',
+    category: 'Languages', icon: '⌨️', description: 'What I write in day to day, and what my systems coursework runs on.',
     skills: [
-      { name: 'Java', level: 'active' }, { name: 'JavaScript', level: 'active' },
-      { name: 'HTML', level: 'active' }, { name: 'CSS', level: 'active' },
-      { name: 'Python', level: 'experienced' }, { name: 'SQL', level: 'active' },
+      { name: 'Python', level: 'active' }, { name: 'TypeScript', level: 'active' },
+      { name: 'JavaScript', level: 'active' }, { name: 'Java', level: 'active' },
+      { name: 'SQL', level: 'active' }, { name: 'C', level: 'experienced' },
+      { name: 'C++', level: 'experienced' }, { name: 'Assembly', level: 'experienced' },
+      { name: 'Swift', level: 'experienced' },
     ],
   },
   {
-    category: 'Frontend & Web', icon: '🖥️', description: 'Where most of my hands-on building experience began.',
+    category: 'Frontend & Mobile', icon: '🖥️', description: 'Interfaces for the web, the browser, and phones.',
     skills: [
-      { name: 'React', level: 'active' }, { name: 'Vite', level: 'active' },
-      { name: 'Responsive design', level: 'active' }, { name: 'Flexbox & Grid', level: 'active' },
-      { name: 'React Router', level: 'experienced' }, { name: 'State management', level: 'experienced' },
+      { name: 'React', level: 'active' }, { name: 'React Native', level: 'active' },
+      { name: 'Expo', level: 'active' }, { name: 'HTML & CSS', level: 'active' },
+      { name: 'Chrome Extensions (Manifest V3)', level: 'experienced' },
+      { name: 'Leaflet', level: 'experienced' }, { name: 'Chart.js', level: 'experienced' },
     ],
   },
   {
-    category: 'Backend & Full Stack', icon: '🔗', description: 'The systems behind the interface—my main area of growth.',
+    category: 'Backend & Databases', icon: '🔗', description: 'The APIs and data behind the interface.',
     skills: [
-      { name: 'REST APIs', level: 'learning' }, { name: 'Supabase', level: 'learning' },
-      { name: 'PostgreSQL', level: 'learning' }, { name: 'Authentication', level: 'learning' },
-      { name: 'Row Level Security', level: 'learning' }, { name: 'FastAPI', level: 'experienced' },
-      { name: 'Node.js basics', level: 'learning' }, { name: 'Frontend/backend integration', level: 'learning' },
+      { name: 'Flask', level: 'active' }, { name: 'NestJS', level: 'active' },
+      { name: 'PostgreSQL', level: 'active' }, { name: 'Prisma', level: 'active' },
+      { name: 'REST APIs', level: 'active' }, { name: 'Django', level: 'experienced' },
+      { name: 'SQLAlchemy', level: 'experienced' }, { name: 'SQLite', level: 'experienced' },
+      { name: 'MongoDB', level: 'experienced' }, { name: 'Supabase', level: 'learning' },
     ],
   },
   {
-    category: 'Software Engineering', icon: '⚙️', description: 'Practices I’ve encountered through teams, projects, and coursework.',
+    category: 'Data & Research', icon: '🔎', description: 'Collecting, cleaning, and checking data for research.',
     skills: [
-      { name: 'Git & GitHub', level: 'active' }, { name: 'Object-oriented design', level: 'active' },
-      { name: 'JUnit', level: 'experienced' }, { name: 'Mockito', level: 'experienced' },
-      { name: 'GitHub Actions', level: 'experienced' }, { name: 'CI/CD', level: 'experienced' },
-      { name: 'Dependency injection', level: 'experienced' }, { name: 'Ports & adapters', level: 'experienced' },
-      { name: 'Error handling & retries', level: 'experienced' },
+      { name: 'pandas', level: 'active' }, { name: 'NumPy', level: 'active' },
+      { name: 'Data validation pipelines', level: 'active' }, { name: 'Web scraping', level: 'experienced' },
+      { name: 'BeautifulSoup', level: 'experienced' },
     ],
   },
   {
-    category: 'Data & Research', icon: '🔎', description: 'Working with structured data and web-based research workflows.',
+    category: 'Cloud & Tools', icon: '🧰', description: 'Shipping, deploying, and working on a team.',
     skills: [
-      { name: 'Relational design', level: 'active' }, { name: 'ER modeling', level: 'active' },
-      { name: 'Data collection', level: 'experienced' }, { name: 'Web-based data collection', level: 'experienced' },
-      { name: 'Web scraping', level: 'experienced' },
+      { name: 'Git', level: 'active' }, { name: 'AWS (S3, DynamoDB, EC2)', level: 'experienced' },
+      { name: 'Docker', level: 'experienced' }, { name: 'Jenkins', level: 'experienced' },
+      { name: 'Jira', level: 'experienced' }, { name: 'F Prime', level: 'learning' },
     ],
   },
   {
-    category: 'Tools', icon: '🧰', description: 'The everyday environments and platforms in my workflow.',
+    category: 'Coursework', icon: '🎓', description: 'Foundations from my Northeastern classes.',
     skills: [
-      { name: 'VS Code', level: 'active' }, { name: 'IntelliJ IDEA', level: 'active' },
-      { name: 'DataGrip', level: 'experienced' }, { name: 'npm', level: 'active' },
+      { name: 'Algorithms', level: 'experienced' }, { name: 'Systems', level: 'experienced' },
+      { name: 'Object-Oriented Design', level: 'experienced' }, { name: 'Theory of Computation', level: 'experienced' },
+      { name: 'Databases', level: 'experienced' },
     ],
   },
 ]
 
 export const personalStrengths = [
-  { title: 'Curious debugging', detail: 'I like tracing mistakes back to the gap in my understanding instead of moving past them.' },
-  { title: 'Product perspective', detail: 'Studying business alongside CS keeps me interested in users, tradeoffs, and why a product should exist.' },
+  { title: 'Curious debugging', detail: 'I like tracing a problem back to its cause, like finding the authentication failure behind broken data-collection runs and adding checks so it can’t happen silently again.' },
+  { title: 'Teaching & explaining', detail: 'Running coding workshops for foster youth taught me to break ideas down and meet people where they are.' },
   { title: 'Creative practice', detail: 'Digital art, design, and piano give me other ways to notice patterns and make ideas tangible.' },
   { title: 'Collaborative research', detail: 'I’m comfortable contributing carefully to team projects and detail-oriented research workflows.' },
 ]
