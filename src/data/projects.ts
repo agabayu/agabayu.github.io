@@ -162,7 +162,7 @@ export const projects: Project[] = [
     links: [
       { label: 'Visit RateMyHusky', url: 'https://ratemyhusky.com/' },
       { label: 'GitHub', url: 'https://github.com/RateMyHusky/RateMyHusky' },
-      { label: 'RateMyHusky on Instagram', url: 'https://www.instagram.com/ratemyhusky/' },
+      { label: 'Instagram', url: 'https://www.instagram.com/ratemyhusky/' },
     ],
   },
   {

@@ -5,7 +5,7 @@ import { orgPages } from '../data/about'
 import WebPage from '../components/WebPage'
 import ProjectVisual from '../components/ProjectVisuals'
 import { useWindowManager } from '../context/WindowManager'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /** Date · location · role, skipping any that are blank. */
 function Meta({ h }: { h: Hackathon }) {
@@ -101,6 +101,25 @@ function BeforeAfter({ before, after }: { before: Screenshot; after: Screenshot 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/**
+ * The card's muted demo loop. It starts a moment after the window opens, so
+ * decoding the video doesn't hold up the window appearing.
+ */
+function PreviewVideo({ src, poster }: { src: string; poster: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (reducedMotion()) return
+    const timer = window.setTimeout(() => {
+      const video = ref.current
+      if (!video) return
+      video.src = src
+      video.play().catch(() => {})
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [src])
+  return <video ref={ref} className="web-project-thumb-shot" poster={poster} muted loop playsInline preload="none" />
+}
+
 /** Opens a project's page in the Projects window (its title renames the tab). */
 function useOpenProject() {
   const { openView } = useWindowManager()
@@ -135,16 +154,7 @@ function ProjectCard({ p }: { p: Project }) {
           {p.video ? (
             <>
               {/* Muted, looping clip of the demo video, so the card shows it off. */}
-              <video
-                className="web-project-thumb-shot"
-                src={p.video.preview}
-                poster={p.video.poster}
-                autoPlay={!reducedMotion()}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
+              <PreviewVideo src={p.video.preview} poster={p.video.poster} />
               <span className="web-video-badge">▶ Demo · {p.video.length}</span>
             </>
           ) : p.screenshots?.[0] ? (

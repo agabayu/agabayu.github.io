@@ -16,7 +16,7 @@ interface Props {
  */
 export default function Window({ app, state }: Props) {
   const {
-    close, closeSettings, closeTab, focus, goBack, goForward, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
+    close, closeSettings, closeTab, focus, goBack, goForward, openSettings, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
   } = useWindowManager()
   const hasTabs = state.settingsOpen || state.tabs.length > 0
   // A page the app opened (e.g. one project) renames the window's tab.
@@ -175,6 +175,23 @@ export default function Window({ app, state }: Props) {
             <span ref={firstLabelRef}>{title}</span>
           </div>
         )}
+        {/* Same as Personal Website → Window Settings in the menu bar. */}
+        <button
+          type="button"
+          data-no-drag
+          className={`window-settings-button${state.activePage === 'settings' ? ' active' : ''}`}
+          aria-label="Window settings"
+          title="Window settings"
+          onClick={() => openSettings(app.id)}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden>
+            <path
+              fill="currentColor"
+              fillRule="evenodd"
+              d="M10.3 2h3.4l.5 2.6a7.9 7.9 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.7a8 8 0 0 1 0 2.2l2 1.7-1.7 2.9-2.5-.9a7.9 7.9 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.9 7.9 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a8 8 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9a7.9 7.9 0 0 1 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"
+            />
+          </svg>
+        </button>
       </header>
 
       <div

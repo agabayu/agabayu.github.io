@@ -385,8 +385,7 @@ body {
   box-shadow: var(--shadow-window);
   overflow: hidden;
   min-width: 320px;
-  /* Barely-there pop: a hair of growth and fade, over in under 0.1s. */
-  animation: window-open 0.09s ease-out;
+  /* No open animation: windows appear instantly. */
 }
 
 .window.dragging {
@@ -440,17 +439,6 @@ body {
 }
 .window-resize-handle.left  { left: 0; }
 .window-resize-handle.right { right: 0; }
-
-@keyframes window-open {
-  from {
-    opacity: 0.4;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
 
 .window-titlebar {
   position: relative;
@@ -517,6 +505,35 @@ body {
 .window-nav-button:disabled {
   color: #c4c4c6;
   cursor: default;
+}
+
+/* Cogwheel on the right of the title bar: opens this window's Settings. */
+.window-settings-button {
+  position: relative;
+  z-index: 1; /* above the centered single title */
+  margin-left: auto;
+  width: 28px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: #6e6e70;
+  background: transparent;
+  cursor: pointer;
+}
+
+.window-settings-button:hover {
+  color: #3a3a3c;
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.window-settings-button:active,
+.window-settings-button.active {
+  color: #3a3a3c;
+  background: rgba(0, 0, 0, 0.12);
 }
 
 /* Several tabs: pills lined up to the right of the traffic lights. Each keeps
@@ -723,11 +740,7 @@ body {
 /* Page content appears with the window (no separate fade). `.reveal` is
    kept on page sections as a hook in case an effect is wanted later. */
 
-@media (prefers-reduced-motion: reduce) {
-  .window {
-    animation: none;
-  }
-}
+
 
 /* ============================================================================
    Retro website pages (src/components/WebPage.tsx + every app)
@@ -743,14 +756,18 @@ body {
 .webpage {
   --font-retro: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* No cap: pages grow with the window, keeping a 16px margin each side. */
   --web-column: none;
+  /* Content stops widening at this width; past it, the extra space goes to
+     equal margins on both sides (the banner's color still fills the window). */
+  --web-content-max: 880px;
+  --web-gutter: max(32px, calc((100% - var(--web-content-max)) / 2));
   --web-ink: #333;
   --web-muted: #777;
   --web-line: #c9c9c9;
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 0; /* the banner runs edge to edge; .web-body adds the margin */
   font-family: var(--font-retro);
   font-size: 13px;
   line-height: 1.55;
@@ -774,13 +791,13 @@ body {
 }
 
 .web-body {
-  padding: 28px 32px 36px;
+  padding: 28px var(--web-gutter) 36px;
 }
 
 .web-footer {
-  max-width: var(--web-column);
-  margin: 0 auto;
-  padding: 16px 16px 26px;
+  margin: 0 var(--web-gutter);
+  padding: 14px 0 22px;
+  border-top: 1px solid #e6e6e6;
   text-align: center;
   font-size: 11px;
   color: #8a8a8a;
@@ -793,7 +810,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 34px 36px 26px;
+  padding: 34px var(--web-gutter) 26px; /* same side margin as .web-body */
   overflow: hidden;
   color: #fff;
   background: linear-gradient(to bottom, #eeaaaa 0%, #dc8585 55%, #c96b6b 100%);
@@ -871,10 +888,11 @@ body {
 .webpage-contact { --art-top: 14px; --art-h: 60px; }
 
 @container (max-width: 520px) {
-  .web-hero { padding: 26px 22px 20px; }
+  .web-hero, .web-body, .web-breadcrumb, .web-footer { --web-gutter: 18px; }
+  .web-hero { padding: 26px var(--web-gutter) 20px; }
   .web-hero h1 { font-size: 28px; }
   .web-hero-art { zoom: 0.65; }
-  .web-body { padding: 20px 18px 26px; }
+  .web-body { padding: 20px var(--web-gutter) 26px; }
 }
 
 /* ---- Layout ---- */
@@ -1185,6 +1203,7 @@ body {
 
 .web-button {
   display: inline-block;
+  white-space: nowrap;
   padding: 4px 14px;
   border: 1px solid #b85c5c;
   border-radius: 999px;
@@ -1277,6 +1296,7 @@ button.web-button::after {
 .window-body.theme-dark .web-page {
   background: #232325;
 }
+.window-body.theme-dark .web-footer { border-top-color: #38383b; }
 .window-body.theme-dark .web-box {
   background: #29292b;
 }
@@ -1618,7 +1638,7 @@ button.web-button::after {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px var(--web-gutter);
   font-size: 11px;
   color: #777;
   background: linear-gradient(to bottom, #fbfbfb, #ececec);
@@ -2850,7 +2870,7 @@ video.web-project-thumb-shot {
 
 @container (min-width: 1000px) {
   .web-project-layout {
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 230px; /* narrow info column, bigger video */
     grid-template-areas:
       "media info"
       "stats info"

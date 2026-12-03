@@ -55,12 +55,12 @@ export default function WebPage({ page, hero, breadcrumb, children }: Props) {
         </header>
 
         <div className="web-body">{children}</div>
-      </main>
 
-      <footer className="web-footer">
-        Copyright &copy; {new Date().getFullYear()} Angela You. Every icon and image hand-drawn.
-        {lastUpdated && <> &nbsp;|&nbsp; Last updated {lastUpdated}</>}
-      </footer>
+        <footer className="web-footer">
+          Copyright &copy; {new Date().getFullYear()} Angela You. Every icon and image hand-drawn.
+          {lastUpdated && <> &nbsp;|&nbsp; Last updated {lastUpdated}</>}
+        </footer>
+      </main>
     </div>
   )
 }
