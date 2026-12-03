@@ -109,33 +109,37 @@ export default function MenuBar() {
           Help
         </button>
         {menuOpen === 'help' && (
-          <div className="dropdown-content help-menu" role="menu">
-            <button type="button" role="menuitem" onClick={() => launch('welcome')}>
-              Welcome
-            </button>
-            <div className="submenu">
-              <button type="button" className="submenu-trigger" role="menuitem" aria-haspopup="menu">
-                <span>Files</span><span className="submenu-arrow" aria-hidden>›</span>
+          <>
+            <div className="dropdown-content help-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => launch('welcome')}>
+                Welcome
               </button>
-              <div className="dropdown-content files-menu" role="menu">
-                {DESKTOP_APPS.map((app) => (
-                  <button key={app.id} type="button" role="menuitem" onClick={() => launch(app.id)}>
-                    <img src={app.icon} alt="" aria-hidden />
-                    <span>{app.title}</span>
-                  </button>
-                ))}
-                <div className="menu-divider" role="separator" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { openResume(); setMenuOpen(null) }}
-                >
-                  <PdfIcon />
-                  <span>Resume.pdf</span>
+              <div className="submenu">
+                <button type="button" className="submenu-trigger" role="menuitem" aria-haspopup="menu">
+                  <span>Files</span><span className="submenu-arrow" aria-hidden>›</span>
                 </button>
               </div>
             </div>
-          </div>
+            {/* Files submenu: a sibling of the Help menu, not inside it, so its
+                frosted-glass blur works (a blur can't apply inside another). */}
+            <div className="dropdown-content files-menu" role="menu">
+              {DESKTOP_APPS.map((app) => (
+                <button key={app.id} type="button" role="menuitem" onClick={() => launch(app.id)}>
+                  <img src={app.icon} alt="" aria-hidden />
+                  <span>{app.title}</span>
+                </button>
+              ))}
+              <div className="menu-divider" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { openResume(); setMenuOpen(null) }}
+              >
+                <PdfIcon />
+                <span>Resume.pdf</span>
+              </button>
+            </div>
+          </>
         )}
       </div>
 
