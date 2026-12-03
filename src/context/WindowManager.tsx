@@ -319,7 +319,10 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'OPEN_TAB', id, tab })
       },
       closeTab: (id, tabId) => dispatch({ type: 'CLOSE_TAB', id, tabId }),
-      openView: (id, view) => dispatch({ type: 'OPEN_VIEW', id, view }),
+      openView: (id, view) => {
+        dispatch({ type: 'OPEN', app: findApp(id) })
+        dispatch({ type: 'OPEN_VIEW', id, view })
+      },
       closeView: (id) => dispatch({ type: 'CLOSE_VIEW', id }),
       updateSettings: (id, settings) => dispatch({ type: 'UPDATE_SETTINGS', id, settings }),
     }

@@ -59,12 +59,15 @@ export interface Role {
   dates: string
   location: string
   points: string[]
+  /** If set, the box is clickable and opens this organization's page (see `orgPages`). */
+  page?: string
 }
 
 /** Shown in the "Experience" section of the About page, newest first. */
 export const experience: Role[] = [
   {
     org: 'Oasis',
+    page: 'org-oasis',
     title: 'Software Engineer',
     dates: 'Jan 2026 – Present',
     location: 'Boston, MA',
@@ -107,3 +110,79 @@ export const resume = {
   fileName: 'Angela_You_Resume.pdf',
   updated: 'November 2026',
 }
+
+/**
+ * ORGANIZATION PAGES — opened as a tab in the About Me window when an
+ * Experience box with a matching `page` is clicked. Facts about each
+ * organization come from its own website.
+ */
+export interface OrgPage {
+  id: string
+  name: string
+  /** Short line under the name. */
+  tagline: string
+  /** What the organization is, in a few short paragraphs. */
+  about: string[]
+  /** Big numbers / quick facts shown as a strip. */
+  stats: { value: string; label: string }[]
+  /** How the program runs, step by step (shown as a flow). */
+  howItWorks: { title: string; body: string }[]
+  /** The organization's values, shown as numbered features. */
+  values: { title: string; body: string }[]
+  /** My path through the organization, oldest first (shown as a timeline). */
+  journey: { stage: string; title: string; body: string }[]
+  /** A project I built there (id from src/data/projects.ts). */
+  projectId?: string
+  links: { label: string; url: string }[]
+}
+
+export const orgPages: OrgPage[] = [
+  {
+    id: 'org-oasis',
+    name: 'Oasis',
+    tagline: 'Northeastern’s community for building your first website or app, no experience required.',
+    about: [
+      'Oasis is a Northeastern student organization that helps students build their first full-stack software projects. Members are paired with a team and a mentor, learn the skills they need in weekly Hack Sessions, and build a real project over the semester.',
+      'It started in Fall 2020 as a Sandbox program and became an independent club in Spring 2023, growing into the project accelerator and larger organization it is today.',
+    ],
+    stats: [
+      { value: '2020', label: 'founded' },
+      { value: '~80', label: 'students a semester' },
+      { value: '~10', label: 'mentors a semester' },
+      { value: '4', label: 'students per team' },
+    ],
+    howItWorks: [
+      { title: 'Get a team', body: 'Join a team of four with a mentor, and pick an idea to build together.' },
+      { title: 'Hack Sessions', body: 'Every Sunday: a 30-minute workshop, then 90 minutes building with your team.' },
+      { title: 'Learn the stack', body: 'React, Git, databases, APIs, authentication, and deployment, one week at a time.' },
+      { title: 'Demo Day', body: 'Every team presents the project they built over the semester.' },
+    ],
+    values: [
+      { title: 'Remain open', body: 'Anyone can join. Acceptance is first come, first served, not based on experience.' },
+      { title: 'Learning to learn', body: 'Teach how to pick up new tools over memorizing any one framework.' },
+      { title: 'Learn by doing', body: 'The best way to learn is to build something real.' },
+    ],
+    journey: [
+      {
+        stage: 'Project Series',
+        title: 'Where I started',
+        body: 'I joined Oasis through the Project Series, its semester-long program for building a first full-stack web app. I worked with a team and a mentor, learned something new at every Sunday Hack Session, and took our project all the way to Demo Day.',
+      },
+      {
+        stage: 'Accelerated Series',
+        title: 'Moving up',
+        body: 'After the Project Series, I kept going and moved into the Accelerated Series, taking on a bigger, real-world product instead of a first project.',
+      },
+      {
+        stage: 'Software Engineer',
+        title: 'Building RateMyHusky',
+        body: 'As a software engineer, I build RateMyHusky’s Chrome extension and the API behind it, for a platform used by 20K+ Northeastern students.',
+      },
+    ],
+    projectId: 'project-ratemyhusky',
+    links: [
+      { label: 'Oasis website', url: 'https://oasisneu.com/' },
+      { label: 'Oasis on Instagram', url: 'https://www.instagram.com/oasisneu/' },
+    ],
+  },
+]

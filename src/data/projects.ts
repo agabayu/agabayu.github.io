@@ -38,39 +38,103 @@ export interface Project extends Hackathon {
    * them here; they appear in a gallery on the project's page.
    */
   screenshots?: Screenshot[]
+  /**
+   * What I contributed, in detail (shown as cards with their own tech tags).
+   * `status: 'In progress'` marks work that isn't live yet.
+   */
+  contributions?: { title: string; body: string; tech: string[]; status?: string }[]
+  /** What the product does as a whole (built by the whole team). */
+  productFeatures?: string[]
+  /** The whole team's stack, grouped by layer. */
+  productStack?: { layer: string; items: string[] }[]
+  /** Org page this was built at (id from orgPages in src/data/about.ts). */
+  orgPage?: string
 }
 
 export const projects: Project[] = [
   {
     id: 'project-ratemyhusky',
-    event: 'Oasis',
+    event: 'Built at Oasis',
+    orgPage: 'org-oasis',
     project: 'RateMyHusky',
-    tagline: 'Professor ratings for Northeastern, gathered in one place: on the web and right in your browser.',
+    tagline: 'Professor ratings for Northeastern, gathered in one place: on the web, in your browser, and right on the registration page.',
     visual: 'ratemyhusky',
     date: 'Jan 2026 – Present',
     location: 'Boston, MA',
     role: 'Software Engineer',
     award: '',
     description:
-      'A professor-rating platform for 20K+ Northeastern students. I unified 43K+ ratings, 9K Reddit mentions, and student submissions into one profile API for side-by-side comparisons, and built a Chrome extension that surfaces 3,800+ professor profiles right in the browser.',
+      'A professor-rating platform for 20K+ Northeastern students that unifies RateMyProfessors ratings, Reddit discussion, and Northeastern’s course schedule into one profile per professor. On the team, I own the Chrome extension: a popup for searching professors from any page, and ratings shown right inside Banner while students register.',
     stats: [
       { value: '20K+', label: 'users' },
       { value: '43K+', label: 'ratings unified' },
       { value: '9K', label: 'Reddit mentions' },
-      { value: '3,800+', label: 'profiles in the extension' },
+      { value: '3,800+', label: 'professor profiles' },
     ],
-    highlights: [
-      'Deployed RateMyHusky, a professor-rating platform for 20K+ users, with React, Flask, and PostgreSQL',
-      'Built a Chrome extension that surfaces 3,800+ professor profiles in the browser with React, TypeScript, and Manifest V3',
-      'Unified 43K+ ratings, 9K Reddit mentions, and student submissions into one profile API for side-by-side comparisons',
+    screenshots: [
+      { src: '/projects/ratemyhusky/home.jpg', caption: 'Home: search any professor or course' },
+      { src: '/projects/ratemyhusky/professors.jpg', caption: 'Professor catalog with filters, ratings, and photos' },
     ],
+    contributions: [
+      {
+        title: 'Extension search popup',
+        body: 'Built the Chrome extension’s popup from the ground up: search across 3,800+ professors from any page, then open a profile without leaving the tab.',
+        tech: ['React 19', 'TypeScript', 'Vite', 'Manifest V3'],
+      },
+      {
+        title: 'Reviews & TRACE tabs',
+        body: 'Added tabs to each professor’s profile in the popup for student reviews and TRACE course-evaluation data.',
+        tech: ['React', 'REST API'],
+      },
+      {
+        title: 'Live API connection',
+        body: 'Moved the popup from sample data to RateMyHusky’s live API and fixed search and profile-review issues along the way.',
+        tech: ['TypeScript', 'Flask API'],
+      },
+      {
+        title: 'Ratings inside Banner',
+        body: 'A content script that puts each section’s professor rating right into Banner’s registration results, and opens that professor in the popup when you click it. Banner access is asked for only when needed, as an optional permission.',
+        tech: ['Content scripts', 'Service worker', 'Chrome permissions'],
+        status: 'In progress',
+      },
+      {
+        title: 'Banner sections endpoint',
+        body: 'A Flask endpoint that looks up ratings for a term’s sections by CRN, so the extension can rate a whole results page in one request. Covered by unit tests and PostgreSQL integration tests.',
+        tech: ['Python', 'Flask', 'PostgreSQL', 'pytest'],
+        status: 'In progress',
+      },
+      {
+        title: 'Saved professors',
+        body: 'Save professors to come back to, kept in the browser and shown as a collapsible Saved bar on both search screens.',
+        tech: ['chrome.storage', 'React'],
+        status: 'In progress',
+      },
+    ],
+    productFeatures: [
+      'Professor catalog with filters for college, department, teaching style, rating, and number of ratings',
+      'Profile pages combining RateMyProfessors ratings, Reddit reviews, grade distributions, and teaching awards',
+      'Course pages showing who taught each course, every term since Fall 2021',
+      'Side-by-side professor comparison',
+      'Bookmarks with Google sign-in, and a student rating form',
+      'Dark mode, and a Feedback tab for corrections',
+    ],
+    productStack: [
+      { layer: 'Frontend', items: ['React 19', 'TypeScript', 'Vite', 'React Router'] },
+      { layer: 'Backend', items: ['Python', 'Flask', 'Flask-Limiter'] },
+      { layer: 'Data', items: ['PostgreSQL 16', 'pgvector', 'Python scrapers'] },
+      { layer: 'Auth & hosting', items: ['Google OAuth 2.0', 'JWT', 'Vercel', 'Railway'] },
+    ],
+    highlights: [],
     flow: [
-      { title: 'Sources', items: ['Professor ratings', 'Reddit mentions', 'Student submissions'] },
+      { title: 'Sources', items: ['RateMyProfessors ratings', 'Reddit mentions', 'Northeastern course schedule'] },
       { title: 'Profile API', items: ['Flask', 'PostgreSQL'] },
-      { title: 'Where students see it', items: ['ratemyhusky.com (React)', 'Chrome extension'] },
+      { title: 'Where students see it', items: ['ratemyhusky.com', 'Extension popup', 'Banner registration pages'] },
     ],
-    tech: ['React', 'TypeScript', 'Flask', 'PostgreSQL', 'Chrome Extension (Manifest V3)'],
-    links: [{ label: 'Visit RateMyHusky', url: 'https://ratemyhusky.com/' }],
+    tech: ['React', 'TypeScript', 'Chrome Extension (Manifest V3)', 'Flask', 'PostgreSQL'],
+    links: [
+      { label: 'Visit RateMyHusky', url: 'https://ratemyhusky.com/' },
+      { label: 'RateMyHusky on Instagram', url: 'https://www.instagram.com/ratemyhusky/' },
+    ],
   },
   {
     id: 'project-yuji',

@@ -1,6 +1,7 @@
 import { hackathons } from '../data/hackathons'
 import type { Hackathon } from '../data/hackathons'
-import { projects, type Project } from '../data/projects'
+import { projects, type Project, type Screenshot } from '../data/projects'
+import { orgPages } from '../data/about'
 import WebPage from '../components/WebPage'
 import ProjectVisual from '../components/ProjectVisuals'
 import { useWindowManager } from '../context/WindowManager'
@@ -41,6 +42,26 @@ function Tech({ h }: { h: Hackathon }) {
   )
 }
 
+/** A screenshot in a little browser window, with the site's address on top. */
+function BrowserShot({ shot, url }: { shot: Screenshot; url: string }) {
+  return (
+    <figure className="web-browser reveal">
+      <div className="web-browser-bar" aria-hidden>
+        <i /><i /><i />
+        <span>{url}</span>
+      </div>
+      <img src={shot.src} alt={shot.caption} />
+      <figcaption>{shot.caption}</figcaption>
+    </figure>
+  )
+}
+
+/** The site's address for the browser frame, e.g. "ratemyhusky.com". */
+function siteHost(p: Project) {
+  const site = p.links.find((link) => !link.url.includes('instagram.com'))
+  return site ? new URL(site.url).host.replace(/^www\./, '') : p.project
+}
+
 /** Opens a project's page in the Projects window (its title renames the tab). */
 function useOpenProject() {
   const { openView } = useWindowManager()
@@ -72,7 +93,11 @@ function ProjectCard({ p }: { p: Project }) {
       </h3>
       <div className="web-project-card-body">
         <div className={`web-project-thumb web-project-thumb-${p.visual}`} aria-hidden>
-          <ProjectVisual project={p} />
+          {p.screenshots?.[0] ? (
+            <img className="web-project-thumb-shot" src={p.screenshots[0].src} alt="" />
+          ) : (
+            <ProjectVisual project={p} />
+          )}
         </div>
         <div className="web-project-card-text">
           <h4 className="web-title">{p.project}</h4>
@@ -133,16 +158,19 @@ export default function ProjectsApp() {
 
 /** One project's full page, shown in place of the list (see registry.ts). */
 export function ProjectDetail({ viewId }: { viewId: string }) {
-  const { closeView } = useWindowManager()
+  const { closeView, openTab } = useWindowManager()
   const p = projects.find((project) => project.id === viewId)
   if (!p) return null
 
+  const org = orgPages.find((page) => page.id === p.orgPage)
   const facts = [
-    { label: 'Team', value: p.event },
+    org ? { label: 'Built at', value: org.name } : { label: 'Team', value: p.event },
     { label: 'Role', value: p.role },
     { label: 'When', value: p.date },
     { label: 'Where', value: p.location },
   ].filter((fact) => fact.value)
+  const [mainShot, ...moreShots] = p.screenshots ?? []
+  const host = siteHost(p)
 
   return (
     <WebPage
@@ -158,12 +186,18 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
       }
       hero={{ kicker: p.event, title: p.project, subtitle: p.tagline }}
     >
-      <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
-        <div className="web-showcase-stage">
-          <ProjectVisual project={p} />
+      {mainShot ? (
+        <div className="web-showcase-stage web-showcase-shot">
+          <BrowserShot shot={mainShot} url={host} />
         </div>
-        <figcaption>Illustration of the interface</figcaption>
-      </figure>
+      ) : (
+        <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
+          <div className="web-showcase-stage">
+            <ProjectVisual project={p} />
+          </div>
+          <figcaption>Illustration of the interface</figcaption>
+        </figure>
+      )}
 
       {p.stats && (
         <ul className="web-stats reveal">
@@ -178,10 +212,11 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
 
       <div className="web-columns web-section">
         <section className="web-box reveal">
-          <h2 className="web-box-head">What I built</h2>
+          <h2 className="web-box-head">{p.contributions ? 'About the project' : 'What I built'}</h2>
           <div className="web-box-body">
+            {p.contributions && <p className="web-prose">{p.description}</p>}
             <ul className="web-list">
-              {p.highlights.map((point) => <li key={point}>{point}</li>)}
+              {(p.productFeatures ?? p.highlights).map((point) => <li key={point}>{point}</li>)}
             </ul>
           </div>
         </section>
@@ -199,9 +234,54 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
             </dl>
             <Tech h={p} />
             <Links h={p} />
+            {org && (
+              <div className="web-buttons">
+                <button
+                  type="button"
+                  className="web-button web-button-plain web-button-next"
+                  onClick={() => openTab('about', { id: org.id, title: org.name })}
+                >
+                  About {org.name}
+                </button>
+              </div>
+            )}
           </div>
         </aside>
       </div>
+
+      {p.contributions && (
+        <section className="web-section">
+          <h2 className="web-section-title reveal">My contributions</h2>
+          <p className="web-section-sub reveal">What I&rsquo;ve built on the team, and the tools behind each piece.</p>
+          <div className="web-contribs">
+            {p.contributions.map((c, i) => (
+              <article key={c.title} className="web-contrib reveal">
+                <span className="web-feature-mark" aria-hidden>{i + 1}</span>
+                <h3>
+                  {c.title}
+                  {c.status && <span className="web-status">{c.status}</span>}
+                </h3>
+                <p>{c.body}</p>
+                <ul className="web-pills">
+                  {c.tech.map((t) => <li key={t} className="web-pill">{t}</li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {p.contributions && (
+        <section className="web-section">
+          <h2 className="web-section-title reveal">The extension</h2>
+          <p className="web-section-sub reveal">The popup over a professor&rsquo;s page (illustration).</p>
+          <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
+            <div className="web-showcase-stage">
+              <ProjectVisual project={p} />
+            </div>
+          </figure>
+        </section>
+      )}
 
       <section className="web-section">
         <h2 className="web-section-title reveal">How it fits together</h2>
@@ -217,16 +297,27 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
         </ol>
       </section>
 
-      {p.screenshots && p.screenshots.length > 0 && (
+      {p.productStack && (
         <section className="web-section">
-          <h2 className="web-section-title reveal">Screenshots</h2>
-          <div className="web-gallery">
-            {p.screenshots.map((shot) => (
-              <figure key={shot.src} className="web-box reveal">
-                <img src={shot.src} alt={shot.caption} />
-                <figcaption>{shot.caption}</figcaption>
-              </figure>
+          <h2 className="web-section-title reveal">The team&rsquo;s stack</h2>
+          <div className="web-grid web-stack-grid">
+            {p.productStack.map((group) => (
+              <section key={group.layer} className="web-box reveal">
+                <h3 className="web-box-head">{group.layer}</h3>
+                <ul className="web-box-body web-pills">
+                  {group.items.map((item) => <li key={item} className="web-pill">{item}</li>)}
+                </ul>
+              </section>
             ))}
+          </div>
+        </section>
+      )}
+
+      {moreShots.length > 0 && (
+        <section className="web-section">
+          <h2 className="web-section-title reveal">More screenshots</h2>
+          <div className="web-stack">
+            {moreShots.map((shot) => <BrowserShot key={shot.src} shot={shot} url={host} />)}
           </div>
         </section>
       )}

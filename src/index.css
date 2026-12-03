@@ -2393,3 +2393,231 @@ button.web-button::after {
   text-shadow: none;
   background: linear-gradient(to bottom, #55555a 0%, #45454a 50%, #3a3a3e 50%, #434347 100%);
 }
+
+/* ============================================================================
+   Experience pages (src/apps/OrgPage.tsx) and project page extras
+   ============================================================================ */
+
+/* Experience boxes that open an organization page. */
+.web-role-link {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.web-role-link .web-box-body {
+  padding-right: 48px;
+}
+
+.web-role-link:hover,
+.web-role-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: #d29a9a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+
+.web-role-link:hover .web-project-more { text-decoration: underline; }
+.web-role-link:hover .web-role-chevron { transform: translateY(-50%) translateX(3px); }
+
+.web-role-chevron {
+  top: calc(50% + 14px); /* centered on the body, below the header strip */
+}
+
+/* A real screenshot in a small browser window. */
+.web-browser {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+
+.web-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: linear-gradient(to bottom, #f3f3f3, #dcdcdc);
+  border-bottom: 1px solid #bdbdbd;
+}
+
+.web-browser-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.web-browser-bar i:nth-child(2) { background: #febc2e; }
+.web-browser-bar i:nth-child(3) { background: #28c840; }
+
+.web-browser-bar span {
+  flex: 1;
+  max-width: 260px;
+  margin: 0 auto;
+  padding: 1px 10px;
+  font-size: 11px;
+  text-align: center;
+  color: #555;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #ccc;
+  transform: translateX(-15px); /* visually centered despite the dots */
+}
+
+.web-browser img {
+  display: block;
+  width: 100%;
+}
+
+.web-browser figcaption {
+  padding: 7px 12px;
+  font-size: 11px;
+  color: var(--web-muted);
+  border-top: 1px solid #e2e2e2;
+}
+
+.web-showcase-shot {
+  display: block;
+  padding: 24px 24px 24px;
+}
+
+/* Screenshot thumbnails on preview cards. */
+.web-project-thumb-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Grey button with a › (e.g. "About Oasis"). */
+.web-button.web-button-next::after {
+  content: " \203A";
+}
+
+.web-buttons-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0;
+}
+
+/* "My contributions" cards. */
+.web-contribs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.web-contrib {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 15px;
+  border: 1px solid var(--web-line);
+  border-radius: 6px;
+  background: linear-gradient(to bottom, #fff, #fafafa);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.web-contrib h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: #222;
+}
+
+.web-contrib p {
+  flex: 1;
+  margin: 0 0 12px;
+  color: #555;
+}
+
+.web-status {
+  padding: 1px 8px;
+  font-family: var(--font-retro);
+  font-size: 10px;
+  font-weight: bold;
+  color: #8a6512;
+  border-radius: 999px;
+  border: 1px solid #e6cf8f;
+  background: linear-gradient(to bottom, #fff8e1, #f7e7b4);
+}
+
+.web-stack-grid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-top: 16px;
+}
+
+.web-flow-text {
+  margin: 0;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #555;
+}
+
+/* "My path" timeline: numbered beads on a line, a box per step. */
+.web-timeline {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0 0 0 44px;
+  list-style: none;
+}
+
+.web-timeline::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, #eeaaaa, #c96b6b);
+}
+
+.web-timeline-step {
+  position: relative;
+}
+
+.web-timeline-dot {
+  position: absolute;
+  left: -44px;
+  top: 2px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #fff;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #eeaaaa, #c96b6b);
+  box-shadow: 0 0 0 3px #fff, 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.web-timeline-step:last-child .web-box {
+  border-color: #d29a9a;
+}
+
+.window-body.theme-dark .web-browser { border-color: #444; background: #2c2c2e; }
+.window-body.theme-dark .web-browser-bar {
+  background: linear-gradient(to bottom, #3a3a3d, #2e2e31);
+  border-bottom-color: #444;
+}
+.window-body.theme-dark .web-browser-bar span { color: #ccc; background: #242426; border-color: #555; }
+.window-body.theme-dark .web-browser figcaption { border-top-color: #38383b; }
+.window-body.theme-dark .web-contrib { border-color: #444; background: #2c2c2e; }
+.window-body.theme-dark .web-contrib h3 { color: #f2f2f4; }
+.window-body.theme-dark .web-contrib p,
+.window-body.theme-dark .web-flow-text { color: #c4c4c8; }
+.window-body.theme-dark .web-timeline-dot { box-shadow: 0 0 0 3px #2c2c2e, 0 1px 3px rgba(0, 0, 0, 0.4); }

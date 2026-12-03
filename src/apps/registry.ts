@@ -1,6 +1,5 @@
 import type { AppDefinition } from '../types'
-import AboutApp from './AboutApp'
-import ResumeViewer from '../components/ResumeViewer'
+import AboutApp, { AboutTab } from './AboutApp'
 import SkillsApp from './SkillsApp'
 import ProjectsApp, { ProjectDetail } from './ProjectsApp'
 import ContactApp from './ContactApp'
@@ -17,7 +16,7 @@ export const APPS: AppDefinition[] = [
     title: 'About Me',
     icon: '/desktop/icons/about.PNG',
     Component: AboutApp,
-    TabComponent: ResumeViewer,
+    TabComponent: AboutTab,
     defaultSize: { width: 860, height: 650 },
   },
   {
