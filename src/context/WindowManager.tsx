@@ -5,7 +5,7 @@ import {
   useReducer,
   type ReactNode,
 } from 'react'
-import type { AppDefinition, AppId, AppSettings, Point, Size, WindowState, WindowView } from '../types'
+import type { AppDefinition, AppId, AppSettings, Point, Size, WindowState, WindowTab, WindowView } from '../types'
 import { APPS } from '../apps/registry'
 
 /**
@@ -31,7 +31,9 @@ type Action =
   | { type: 'TOGGLE_MAXIMIZE'; id: AppId; bounds: { position: Point; size: Size } }
   | { type: 'OPEN_SETTINGS'; id: AppId }
   | { type: 'CLOSE_SETTINGS'; id: AppId }
-  | { type: 'SET_PAGE'; id: AppId; page: 'content' | 'settings' }
+  | { type: 'SET_PAGE'; id: AppId; page: string }
+  | { type: 'OPEN_TAB'; id: AppId; tab: WindowTab }
+  | { type: 'CLOSE_TAB'; id: AppId; tabId: string }
   | { type: 'OPEN_VIEW'; id: AppId; view: WindowView }
   | { type: 'CLOSE_VIEW'; id: AppId }
   | { type: 'UPDATE_SETTINGS'; id: AppId; settings: Partial<AppSettings> }
@@ -101,6 +103,7 @@ function reducer(state: State, action: Action): State {
             minimized: false,
             activePage: 'content',
             settingsOpen: false,
+            tabs: [],
           },
         ],
       }
@@ -175,7 +178,9 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         windows: state.windows.map((w) =>
-          w.id === action.id ? { ...w, settingsOpen: false, activePage: 'content' } : w,
+          w.id === action.id
+            ? { ...w, settingsOpen: false, activePage: w.activePage === 'settings' ? 'content' : w.activePage }
+            : w,
         ),
       }
 
@@ -184,6 +189,30 @@ function reducer(state: State, action: Action): State {
         ...state,
         windows: state.windows.map((w) =>
           w.id === action.id ? { ...w, activePage: action.page } : w,
+        ),
+      }
+
+    case 'OPEN_TAB':
+      return {
+        ...state,
+        windows: state.windows.map((w) => {
+          if (w.id !== action.id) return w
+          const has = w.tabs.some((t) => t.id === action.tab.id)
+          return { ...w, tabs: has ? w.tabs : [...w.tabs, action.tab], activePage: action.tab.id }
+        }),
+      }
+
+    case 'CLOSE_TAB':
+      return {
+        ...state,
+        windows: state.windows.map((w) =>
+          w.id === action.id
+            ? {
+                ...w,
+                tabs: w.tabs.filter((t) => t.id !== action.tabId),
+                activePage: w.activePage === action.tabId ? 'content' : w.activePage,
+              }
+            : w,
         ),
       }
 
@@ -235,7 +264,11 @@ interface WindowManagerValue {
   settings: Record<AppId, AppSettings>
   openSettings: (id: AppId) => void
   closeSettings: (id: AppId) => void
-  setPage: (id: AppId, page: 'content' | 'settings') => void
+  /** Switch tabs: 'content', 'settings', or an extra tab's id. */
+  setPage: (id: AppId, page: string) => void
+  /** Open (or switch to) an extra tab in an app's window, opening the window if needed. */
+  openTab: (id: AppId, tab: WindowTab) => void
+  closeTab: (id: AppId, tabId: string) => void
   /** Show a page (e.g. one project) in place of the app's main content. */
   openView: (id: AppId, view: WindowView) => void
   /** Go back from that page to the app's main content. */
@@ -281,6 +314,11 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       openSettings: (id) => dispatch({ type: 'OPEN_SETTINGS', id }),
       closeSettings: (id) => dispatch({ type: 'CLOSE_SETTINGS', id }),
       setPage: (id, page) => dispatch({ type: 'SET_PAGE', id, page }),
+      openTab: (id, tab) => {
+        dispatch({ type: 'OPEN', app: findApp(id) })
+        dispatch({ type: 'OPEN_TAB', id, tab })
+      },
+      closeTab: (id, tabId) => dispatch({ type: 'CLOSE_TAB', id, tabId }),
       openView: (id, view) => dispatch({ type: 'OPEN_VIEW', id, view }),
       closeView: (id) => dispatch({ type: 'CLOSE_VIEW', id }),
       updateSettings: (id, settings) => dispatch({ type: 'UPDATE_SETTINGS', id, settings }),

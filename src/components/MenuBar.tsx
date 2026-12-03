@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { resume } from '../data/contact'
 import PdfIcon from './PdfIcon'
+import { useOpenResume } from './ResumeViewer'
 import { APPS, DESKTOP_APPS } from '../apps/registry'
 import { useWindowManager } from '../context/WindowManager'
 import NotificationCenter from './NotificationCenter'
@@ -10,6 +10,7 @@ type MenuId = 'website' | 'help' | null
 /** Desktop-style navigation for site information and portfolio apps. */
 export default function MenuBar() {
   const { activeAppId, close, open, openSettings } = useWindowManager()
+  const openResume = useOpenResume()
   const [menuOpen, setMenuOpen] = useState<MenuId>(null)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const menusRef = useRef<HTMLElement>(null)
@@ -127,7 +128,7 @@ export default function MenuBar() {
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { window.open(resume.href, '_blank', 'noopener'); setMenuOpen(null) }}
+                  onClick={() => { openResume(); setMenuOpen(null) }}
                 >
                   <PdfIcon />
                   <span>Resume.pdf</span>

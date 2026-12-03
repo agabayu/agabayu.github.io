@@ -16,9 +16,9 @@ interface Props {
  */
 export default function Window({ app, state }: Props) {
   const {
-    close, closeSettings, focus, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
+    close, closeSettings, closeTab, focus, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
   } = useWindowManager()
-  const hasTabs = state.settingsOpen
+  const hasTabs = state.settingsOpen || state.tabs.length > 0
   // A page the app opened (e.g. one project) renames the window's tab.
   const title = state.view?.title ?? app.title
   const { onPointerDown, dragging } = useDraggable({
@@ -121,7 +121,20 @@ export default function Window({ app, state }: Props) {
               <span className="tab-label" ref={firstLabelRef}>{title}</span>
               <span className="tab-close" role="button" aria-label={`Close ${title}`} onClick={(e) => { e.stopPropagation(); close(app.id) }}>×</span>
             </button>
-            <button
+            {state.tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                data-no-drag
+                className={`window-tab${state.activePage === tab.id ? ' active' : ''}`}
+                onClick={() => setPage(app.id, tab.id)}
+              >
+                <span className="tab-label">{tab.title}</span>
+                <span className="tab-close" role="button" aria-label={`Close ${tab.title}`} onClick={(e) => { e.stopPropagation(); closeTab(app.id, tab.id) }}>×</span>
+              </button>
+            ))}
+            {state.settingsOpen && (
+              <button
                 type="button"
                 data-no-drag
                 className={`window-tab${state.activePage === 'settings' ? ' active' : ''}`}
@@ -130,6 +143,7 @@ export default function Window({ app, state }: Props) {
                 <span className="tab-label">Settings</span>
                 <span className="tab-close" role="button" aria-label="Close Settings" onClick={(e) => { e.stopPropagation(); closeSettings(app.id) }}>×</span>
               </button>
+            )}
           </div>
         ) : (
           // One tab: just a centered title (no highlight, no ×). Part of the
@@ -151,6 +165,8 @@ export default function Window({ app, state }: Props) {
       >
         {state.activePage === 'settings' ? (
           <SettingsPanel appId={app.id} settings={settings[app.id]} onChange={(next) => updateSettings(app.id, next)} />
+        ) : state.activePage !== 'content' && app.TabComponent ? (
+          <app.TabComponent key={state.activePage} tabId={state.activePage} />
         ) : state.view && app.ViewComponent ? (
           <app.ViewComponent key={state.view.id} viewId={state.view.id} />
         ) : (

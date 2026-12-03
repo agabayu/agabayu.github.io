@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
-import { contactMethods, resume } from '../data/contact'
-import PdfIcon from '../components/PdfIcon'
+import { contactMethods } from '../data/contact'
 import WebPage from '../components/WebPage'
 
 export default function ContactApp() {
@@ -47,21 +46,6 @@ export default function ContactApp() {
         </ul>
       </section>
 
-      <section className="web-box web-narrow web-resume reveal">
-        <h2 className="web-box-head">Resume</h2>
-        <div className="web-file">
-          <PdfIcon size={44} />
-          <span className="web-file-text">
-            <strong>{resume.fileName}</strong>
-            <small>PDF document · Updated {resume.updated}</small>
-          </span>
-          <span className="web-buttons">
-            {/* Opens in the browser's PDF viewer, which has its own download button. */}
-            <a href={resume.href} target="_blank" rel="noreferrer" className="web-button">Open</a>
-            <a href={resume.href} download={resume.fileName} className="web-button web-button-plain">Download</a>
-          </span>
-        </div>
-      </section>
     </WebPage>
   )
 }

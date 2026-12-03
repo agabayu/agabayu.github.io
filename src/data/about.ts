@@ -95,3 +95,15 @@ export const experience: Role[] = [
     ],
   },
 ]
+
+/**
+ * RESUME — to update it, replace public/Angela_You_Resume.pdf with the new
+ * PDF (same file name) and change `updated` below.
+ */
+export const resume = {
+  /** The id of its tab in the About Me window. */
+  tabId: 'resume',
+  href: '/Angela_You_Resume.pdf',
+  fileName: 'Angela_You_Resume.pdf',
+  updated: 'November 2026',
+}

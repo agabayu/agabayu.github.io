@@ -1,8 +1,10 @@
-import { atAGlance, beyondCode, experience, focusAreas, intro } from '../data/about'
-import { resume } from '../data/contact'
+import { atAGlance, beyondCode, experience, focusAreas, intro, resume } from '../data/about'
 import WebPage from '../components/WebPage'
+import PdfIcon from '../components/PdfIcon'
+import { useOpenResume } from '../components/ResumeViewer'
 
 export default function AboutApp() {
+  const openResume = useOpenResume()
   return (
     <WebPage
       page="about"
@@ -32,8 +34,17 @@ export default function AboutApp() {
                 </div>
               ))}
             </dl>
-            <div className="web-buttons">
-              <a href={resume.href} target="_blank" rel="noreferrer" className="web-button">View my resume</a>
+            {/* Resume.pdf: opens as a tab in this window. */}
+            <div className="web-file web-file-compact">
+              <PdfIcon size={36} />
+              <span className="web-file-text">
+                <strong>{resume.fileName}</strong>
+                <small>Updated {resume.updated}</small>
+              </span>
+              <span className="web-buttons">
+                <button type="button" className="web-button" onClick={openResume}>Open</button>
+                <a href={resume.href} download={resume.fileName} className="web-button web-button-plain">Download</a>
+              </span>
             </div>
           </div>
         </aside>

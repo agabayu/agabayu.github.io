@@ -31,6 +31,14 @@ export interface AppDefinition {
   showOnDesktop?: boolean
   /** Renders a page the app opened in place of its main content (see WindowManager `openView`). */
   ViewComponent?: ComponentType<{ viewId: string }>
+  /** Renders an extra tab the app opened (see WindowManager `openTab`), e.g. Resume.pdf. */
+  TabComponent?: ComponentType<{ tabId: string }>
+}
+
+/** An extra tab in a window's title bar, between the app's own tab and Settings. */
+export interface WindowTab {
+  id: string
+  title: string
 }
 
 /** A page an app opened in place of its main content, e.g. one project. */
@@ -47,10 +55,13 @@ export interface WindowState {
   /** Stacking order — the highest value is the focused window. */
   z: number
   minimized: boolean
-  activePage: 'content' | 'settings'
+  /** 'content', 'settings', or the id of one of `tabs`. */
+  activePage: string
   settingsOpen: boolean
   /** A page shown instead of the app's main content; its title replaces the window's. */
   view?: WindowView
+  /** Extra tabs the app opened (e.g. Resume.pdf in About Me). */
+  tabs: WindowTab[]
   /** Size/position to go back to after the green button filled the screen. */
   restore?: { position: Point; size: Size }
 }
