@@ -20,19 +20,19 @@ export const APPS: AppDefinition[] = [
     defaultSize: { width: 860, height: 650 },
   },
   {
-    id: 'skills',
-    title: 'Skills',
-    icon: '/desktop/icons/skills.PNG',
-    Component: SkillsApp,
-    defaultSize: { width: 720, height: 540 },
-  },
-  {
     id: 'projects',
     title: 'Projects',
     icon: '/desktop/icons/projects.PNG',
     Component: ProjectsApp,
     ViewComponent: ProjectDetail,
     defaultSize: { width: 780, height: 580 },
+  },
+  {
+    id: 'skills',
+    title: 'Skills',
+    icon: '/desktop/icons/skills.PNG',
+    Component: SkillsApp,
+    defaultSize: { width: 720, height: 540 },
   },
   {
     id: 'contact',

@@ -5,7 +5,7 @@ import {
   useReducer,
   type ReactNode,
 } from 'react'
-import type { AppDefinition, AppId, AppSettings, Point, Size, WindowState, WindowTab, WindowView } from '../types'
+import type { AppDefinition, AppId, AppSettings, Point, Size, WindowLocation, WindowState, WindowTab, WindowView } from '../types'
 import { APPS } from '../apps/registry'
 
 /**
@@ -37,6 +37,8 @@ type Action =
   | { type: 'OPEN_VIEW'; id: AppId; view: WindowView }
   | { type: 'CLOSE_VIEW'; id: AppId }
   | { type: 'UPDATE_SETTINGS'; id: AppId; settings: Partial<AppSettings> }
+  | { type: 'GO_BACK'; id: AppId }
+  | { type: 'GO_FORWARD'; id: AppId }
 
 const DEFAULT_SETTINGS: AppSettings = { theme: 'light', textSize: 16 }
 /**
@@ -75,7 +77,72 @@ function nextPosition(count: number): Point {
   return { x: 80 + count * OFFSET, y: 80 + count * OFFSET }
 }
 
+/** Where a window is right now. */
+function locationOf(w: WindowState): WindowLocation {
+  return { page: w.activePage, view: w.view, tab: w.tabs.find((t) => t.id === w.activePage) }
+}
+
+const sameLocation = (a: WindowLocation, b: WindowLocation) =>
+  a.page === b.page && a.view?.id === b.view?.id
+
+/** Show a remembered location, reopening its tab or Settings if they were closed since. */
+function goTo(w: WindowState, loc: WindowLocation): WindowState {
+  const tabs = loc.tab && !w.tabs.some((t) => t.id === loc.tab!.id) ? [...w.tabs, loc.tab] : w.tabs
+  return {
+    ...w,
+    tabs,
+    view: loc.view,
+    activePage: loc.page,
+    settingsOpen: w.settingsOpen || loc.page === 'settings',
+  }
+}
+
+/** Actions that move a window somewhere (and so become a step back). */
+const NAVIGATION = new Set<Action['type']>([
+  'SET_PAGE', 'OPEN_TAB', 'CLOSE_TAB', 'OPEN_VIEW', 'CLOSE_VIEW', 'OPEN_SETTINGS', 'CLOSE_SETTINGS',
+])
+
+/**
+ * The window reducer plus history: after any navigation, the window's old
+ * location goes on its back list (and the forward list is cleared, as in a
+ * browser). GO_BACK / GO_FORWARD step through those lists.
+ */
 function reducer(state: State, action: Action): State {
+  if (action.type === 'GO_BACK' || action.type === 'GO_FORWARD') {
+    const backward = action.type === 'GO_BACK'
+    return {
+      ...state,
+      windows: state.windows.map((w) => {
+        if (w.id !== action.id) return w
+        const from = backward ? w.history.back : w.history.forward
+        const to = from[from.length - 1]
+        if (!to) return w
+        const here = locationOf(w)
+        const rest = from.slice(0, -1)
+        const history = backward
+          ? { back: rest, forward: [...w.history.forward, here] }
+          : { back: [...w.history.back, here], forward: rest }
+        return { ...goTo(w, to), history }
+      }),
+    }
+  }
+
+  const next = windowReducer(state, action)
+  if (!NAVIGATION.has(action.type) || !('id' in action)) return next
+  const before = state.windows.find((w) => w.id === action.id)
+  if (!before) return next
+  return {
+    ...next,
+    windows: next.windows.map((w) => {
+      if (w.id !== action.id) return w
+      const here = locationOf(before)
+      if (sameLocation(here, locationOf(w))) return w
+      return { ...w, history: { back: [...w.history.back, here], forward: [] } }
+    }),
+  }
+}
+
+function windowReducer(state: State, action: Action): State {
   switch (action.type) {
     case 'OPEN': {
       const existing = state.windows.find((w) => w.id === action.app.id)
@@ -104,6 +171,7 @@ function reducer(state: State, action: Action): State {
             activePage: 'content',
             settingsOpen: false,
             tabs: [],
+            history: { back: [], forward: [] },
           },
         ],
       }
@@ -269,6 +337,9 @@ interface WindowManagerValue {
   /** Open (or switch to) an extra tab in an app's window, opening the window if needed. */
   openTab: (id: AppId, tab: WindowTab) => void
   closeTab: (id: AppId, tabId: string) => void
+  /** The window's ‹ and › buttons. */
+  goBack: (id: AppId) => void
+  goForward: (id: AppId) => void
   /** Show a page (e.g. one project) in place of the app's main content. */
   openView: (id: AppId, view: WindowView) => void
   /** Go back from that page to the app's main content. */
@@ -319,6 +390,8 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'OPEN_TAB', id, tab })
       },
       closeTab: (id, tabId) => dispatch({ type: 'CLOSE_TAB', id, tabId }),
+      goBack: (id) => dispatch({ type: 'GO_BACK', id }),
+      goForward: (id) => dispatch({ type: 'GO_FORWARD', id }),
       openView: (id, view) => {
         dispatch({ type: 'OPEN', app: findApp(id) })
         dispatch({ type: 'OPEN_VIEW', id, view })

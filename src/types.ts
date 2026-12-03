@@ -35,6 +35,17 @@ export interface AppDefinition {
   TabComponent?: ComponentType<{ tabId: string }>
 }
 
+/**
+ * One spot a window can show: which tab is active, and which page (if any)
+ * the app opened in place of its main content. `tab` is kept so going back
+ * to a tab that was since closed can open it again.
+ */
+export interface WindowLocation {
+  page: string
+  view?: WindowView
+  tab?: WindowTab
+}
+
 /** An extra tab in a window's title bar, between the app's own tab and Settings. */
 export interface WindowTab {
   id: string
@@ -62,6 +73,8 @@ export interface WindowState {
   view?: WindowView
   /** Extra tabs the app opened (e.g. Resume.pdf in About Me). */
   tabs: WindowTab[]
+  /** Where the window has been, for its ‹ › buttons (like a browser's). */
+  history: { back: WindowLocation[]; forward: WindowLocation[] }
   /** Size/position to go back to after the green button filled the screen. */
   restore?: { position: Point; size: Size }
 }

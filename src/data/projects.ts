@@ -40,15 +40,27 @@ export interface Project extends Hackathon {
   screenshots?: Screenshot[]
   /**
    * What I contributed, in detail (shown as cards with their own tech tags).
-   * `status: 'In progress'` marks work that isn't live yet.
+   * `status` (e.g. 'In progress') adds a small label for work that isn't live yet.
    */
   contributions?: { title: string; body: string; tech: string[]; status?: string }[]
   /** What the product does as a whole (built by the whole team). */
   productFeatures?: string[]
   /** The whole team's stack, grouped by layer. */
   productStack?: { layer: string; items: string[] }[]
+  /**
+   * A real screenshot of the project in use, shown in its own section. With
+   * `before` (the same page without the project), it becomes a Before / After
+   * toggle. Use the same image size for both so the frame doesn't jump.
+   */
+  inAction?: { title: string; sub: string; shot: Screenshot; before?: Screenshot }
   /** Org page this was built at (id from orgPages in src/data/about.ts). */
   orgPage?: string
+  /**
+   * A demo video, shown big at the top of the project's page. `preview` is a
+   * short muted clip that loops on the project's card; `poster` is the frame
+   * shown before the video plays. All paths are under /public.
+   */
+  video?: { src: string; poster: string; preview: string; title: string; length: string }
 }
 
 export const projects: Project[] = [
@@ -59,6 +71,13 @@ export const projects: Project[] = [
     project: 'RateMyHusky',
     tagline: 'Professor ratings for Northeastern, gathered in one place: on the web, in your browser, and right on the registration page.',
     visual: 'ratemyhusky',
+    video: {
+      src: '/projects/ratemyhusky/demovideoextension.mp4',
+      poster: '/projects/ratemyhusky/demo-poster.jpg',
+      preview: '/projects/ratemyhusky/demo-preview.mp4',
+      title: 'RateMyHusky for Chrome: the launch video',
+      length: '0:33',
+    },
     date: 'Jan 2026 – Present',
     location: 'Boston, MA',
     role: 'Software Engineer',
@@ -95,19 +114,16 @@ export const projects: Project[] = [
         title: 'Ratings inside Banner',
         body: 'A content script that puts each section’s professor rating right into Banner’s registration results, and opens that professor in the popup when you click it. Banner access is asked for only when needed, as an optional permission.',
         tech: ['Content scripts', 'Service worker', 'Chrome permissions'],
-        status: 'In progress',
       },
       {
         title: 'Banner sections endpoint',
         body: 'A Flask endpoint that looks up ratings for a term’s sections by CRN, so the extension can rate a whole results page in one request. Covered by unit tests and PostgreSQL integration tests.',
         tech: ['Python', 'Flask', 'PostgreSQL', 'pytest'],
-        status: 'In progress',
       },
       {
         title: 'Saved professors',
         body: 'Save professors to come back to, kept in the browser and shown as a collapsible Saved bar on both search screens.',
         tech: ['chrome.storage', 'React'],
-        status: 'In progress',
       },
     ],
     productFeatures: [
@@ -124,6 +140,18 @@ export const projects: Project[] = [
       { layer: 'Data', items: ['PostgreSQL 16', 'pgvector', 'Python scrapers'] },
       { layer: 'Auth & hosting', items: ['Google OAuth 2.0', 'JWT', 'Vercel', 'Railway'] },
     ],
+    inAction: {
+      title: 'The extension in action',
+      sub: 'Banner’s registration page, before and after the extension. Switch between them to see the difference.',
+      shot: {
+        src: '/projects/ratemyhusky/extension-banner.jpg',
+        caption: 'With RateMyHusky: every section shows its professor’s rating, and the popup keeps saved professors one click away.',
+      },
+      before: {
+        src: '/projects/ratemyhusky/banner-before.jpg',
+        caption: 'Without it: just names, so every professor means another tab to look them up.',
+      },
+    },
     highlights: [],
     flow: [
       { title: 'Sources', items: ['RateMyProfessors ratings', 'Reddit mentions', 'Northeastern course schedule'] },
@@ -133,6 +161,7 @@ export const projects: Project[] = [
     tech: ['React', 'TypeScript', 'Chrome Extension (Manifest V3)', 'Flask', 'PostgreSQL'],
     links: [
       { label: 'Visit RateMyHusky', url: 'https://ratemyhusky.com/' },
+      { label: 'GitHub', url: 'https://github.com/RateMyHusky/RateMyHusky' },
       { label: 'RateMyHusky on Instagram', url: 'https://www.instagram.com/ratemyhusky/' },
     ],
   },

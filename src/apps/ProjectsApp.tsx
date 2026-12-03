@@ -5,6 +5,7 @@ import { orgPages } from '../data/about'
 import WebPage from '../components/WebPage'
 import ProjectVisual from '../components/ProjectVisuals'
 import { useWindowManager } from '../context/WindowManager'
+import { useState } from 'react'
 
 /** Date · location · role, skipping any that are blank. */
 function Meta({ h }: { h: Hackathon }) {
@@ -58,9 +59,47 @@ function BrowserShot({ shot, url }: { shot: Screenshot; url: string }) {
 
 /** The site's address for the browser frame, e.g. "ratemyhusky.com". */
 function siteHost(p: Project) {
-  const site = p.links.find((link) => !link.url.includes('instagram.com'))
+  const site = p.links.find((link) => !/instagram\.com|github\.com/.test(link.url))
   return site ? new URL(site.url).host.replace(/^www\./, '') : p.project
 }
+
+/** Before / After toggle: both screenshots stacked in one frame, one shown at a time. */
+function BeforeAfter({ before, after }: { before: Screenshot; after: Screenshot }) {
+  const [showing, setShowing] = useState<'before' | 'after'>('after')
+  const current = showing === 'before' ? before : after
+  return (
+    <figure className="web-shot web-compare reveal">
+      <div className="web-compare-bar">
+        <div className="web-segmented" role="tablist" aria-label="Compare screenshots">
+          {(['before', 'after'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              role="tab"
+              aria-selected={showing === side}
+              className={showing === side ? 'on' : ''}
+              onClick={() => setShowing(side)}
+            >
+              {side === 'before' ? 'Before' : 'After'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="web-compare-stage">
+        <img src={before.src} alt={before.caption} className={showing === 'before' ? 'on' : ''} />
+        <img src={after.src} alt={after.caption} className={showing === 'after' ? 'on' : ''} />
+        <span className={`web-compare-label web-compare-label-${showing}`}>
+          {showing === 'before' ? 'Before' : 'After'}
+        </span>
+      </div>
+      <figcaption>{current.caption}</figcaption>
+    </figure>
+  )
+}
+
+/** True when the visitor's computer asks for less motion (then nothing autoplays). */
+const reducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Opens a project's page in the Projects window (its title renames the tab). */
 function useOpenProject() {
@@ -93,7 +132,22 @@ function ProjectCard({ p }: { p: Project }) {
       </h3>
       <div className="web-project-card-body">
         <div className={`web-project-thumb web-project-thumb-${p.visual}`} aria-hidden>
-          {p.screenshots?.[0] ? (
+          {p.video ? (
+            <>
+              {/* Muted, looping clip of the demo video, so the card shows it off. */}
+              <video
+                className="web-project-thumb-shot"
+                src={p.video.preview}
+                poster={p.video.poster}
+                autoPlay={!reducedMotion()}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              />
+              <span className="web-video-badge">▶ Demo · {p.video.length}</span>
+            </>
+          ) : p.screenshots?.[0] ? (
             <img className="web-project-thumb-shot" src={p.screenshots[0].src} alt="" />
           ) : (
             <ProjectVisual project={p} />
@@ -169,7 +223,11 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
     { label: 'When', value: p.date },
     { label: 'Where', value: p.location },
   ].filter((fact) => fact.value)
-  const [mainShot, ...moreShots] = p.screenshots ?? []
+  // With a demo video, it takes the top spot and every screenshot moves to
+  // the gallery further down; otherwise the first screenshot leads.
+  const shots = p.screenshots ?? []
+  const mainShot = p.video ? undefined : shots[0]
+  const moreShots = p.video ? shots : shots.slice(1)
   const host = siteHost(p)
 
   return (
@@ -186,32 +244,44 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
       }
       hero={{ kicker: p.event, title: p.project, subtitle: p.tagline }}
     >
-      {mainShot ? (
-        <div className="web-showcase-stage web-showcase-shot">
-          <BrowserShot shot={mainShot} url={host} />
-        </div>
-      ) : (
-        <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
-          <div className="web-showcase-stage">
-            <ProjectVisual project={p} />
+      {/* Media, stats, About and Project info. In a wide window, Project
+          info moves up beside the video (see .web-project-layout). */}
+      <div className="web-project-layout">
+        {p.video ? (
+          <figure className="web-video web-area-media reveal">
+            <div className="web-video-frame">
+              <video src={p.video.src} poster={p.video.poster} controls playsInline preload="metadata" />
+            </div>
+            <figcaption>
+              <strong>▶ {p.video.title}</strong>
+              <span>{p.video.length}</span>
+            </figcaption>
+          </figure>
+        ) : mainShot ? (
+          <div className="web-showcase-stage web-showcase-shot web-area-media">
+            <BrowserShot shot={mainShot} url={host} />
           </div>
-          <figcaption>Illustration of the interface</figcaption>
-        </figure>
-      )}
+        ) : (
+          <figure className={`web-showcase web-showcase-${p.visual} web-area-media reveal`}>
+            <div className="web-showcase-stage">
+              <ProjectVisual project={p} />
+            </div>
+            <figcaption>Illustration of the interface</figcaption>
+          </figure>
+        )}
 
-      {p.stats && (
-        <ul className="web-stats reveal">
-          {p.stats.map((stat) => (
-            <li key={stat.label}>
-              <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+        {p.stats && (
+          <ul className="web-stats web-area-stats reveal">
+            {p.stats.map((stat) => (
+              <li key={stat.label}>
+                <strong>{stat.value}</strong>
+                <span>{stat.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <div className="web-columns web-section">
-        <section className="web-box reveal">
+        <section className="web-box web-area-about reveal">
           <h2 className="web-box-head">{p.contributions ? 'About the project' : 'What I built'}</h2>
           <div className="web-box-body">
             {p.contributions && <p className="web-prose">{p.description}</p>}
@@ -221,7 +291,7 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
           </div>
         </section>
 
-        <aside className="web-box reveal">
+        <aside className="web-box web-area-info reveal">
           <h2 className="web-box-head">Project info</h2>
           <div className="web-box-body">
             <dl className="web-facts">
@@ -271,15 +341,18 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
         </section>
       )}
 
-      {p.contributions && (
+      {p.inAction && (
         <section className="web-section">
-          <h2 className="web-section-title reveal">The extension</h2>
-          <p className="web-section-sub reveal">The popup over a professor&rsquo;s page (illustration).</p>
-          <figure className={`web-showcase web-showcase-${p.visual} reveal`}>
-            <div className="web-showcase-stage">
-              <ProjectVisual project={p} />
-            </div>
-          </figure>
+          <h2 className="web-section-title reveal">{p.inAction.title}</h2>
+          <p className="web-section-sub reveal">{p.inAction.sub}</p>
+          {p.inAction.before ? (
+            <BeforeAfter before={p.inAction.before} after={p.inAction.shot} />
+          ) : (
+            <figure className="web-shot reveal">
+              <img src={p.inAction.shot.src} alt={p.inAction.shot.caption} />
+              <figcaption>{p.inAction.shot.caption}</figcaption>
+            </figure>
+          )}
         </section>
       )}
 
@@ -315,7 +388,7 @@ export function ProjectDetail({ viewId }: { viewId: string }) {
 
       {moreShots.length > 0 && (
         <section className="web-section">
-          <h2 className="web-section-title reveal">More screenshots</h2>
+          <h2 className="web-section-title reveal">{p.video ? 'Screenshots' : 'More screenshots'}</h2>
           <div className="web-stack">
             {moreShots.map((shot) => <BrowserShot key={shot.src} shot={shot} url={host} />)}
           </div>

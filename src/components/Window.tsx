@@ -16,7 +16,7 @@ interface Props {
  */
 export default function Window({ app, state }: Props) {
   const {
-    close, closeSettings, closeTab, focus, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
+    close, closeSettings, closeTab, focus, goBack, goForward, minimize, move, resize, setPage, settings, toggleMaximize, updateSettings,
   } = useWindowManager()
   const hasTabs = state.settingsOpen || state.tabs.length > 0
   // A page the app opened (e.g. one project) renames the window's tab.
@@ -108,6 +108,29 @@ export default function Window({ app, state }: Props) {
             aria-label={state.restore ? 'Restore window size' : 'Fit window to screen'}
             onClick={() => toggleMaximize(app.id)}
           />
+        </div>
+        {/* Back / forward through this window's pages, like a browser. */}
+        <div className="window-nav" data-no-drag>
+          <button
+            type="button"
+            className="window-nav-button"
+            aria-label="Back"
+            title="Back"
+            disabled={state.history.back.length === 0}
+            onClick={() => goBack(app.id)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="window-nav-button"
+            aria-label="Forward"
+            title="Forward"
+            disabled={state.history.forward.length === 0}
+            onClick={() => goForward(app.id)}
+          >
+            ›
+          </button>
         </div>
         {hasTabs ? (
           // Several tabs: pills on the left, each with its own ×.
